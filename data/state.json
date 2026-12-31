@@ -1,0 +1,24 @@
+{
+  "connection": {
+    "mode": "internet",
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "intervalSec": 5,
+    "apiKey": "sr-esp32-key-2026",
+    "espIp": "",
+    "connected": false,
+    "lastSeen": "2026-12-31T04:33:37.455261+00:00"
+  },
+  "controls": {
+    "led1": true,
+    "led2": true,
+    "led3": true,
+    "fan": true,
+    "fanAuto": false,
+    "fanThresholdC": 28.0
+  },
+  "auth": {
+    "loggedIn": false,
+    "username": null
+  }
+}

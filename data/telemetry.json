@@ -1,0 +1,93 @@
+[
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 24.8,
+    "humidity": 56.2,
+    "timestamp": "2026-12-10T06:33:16.154788+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 25.4,
+    "humidity": 55.0,
+    "timestamp": "2026-12-10T06:43:16.154788+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 26.1,
+    "humidity": 54.4,
+    "timestamp": "2026-12-10T06:51:16.154788+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 30.5,
+    "humidity": 58.8,
+    "timestamp": "2026-12-24T05:44:51.685048+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 26.3,
+    "humidity": 60.6,
+    "timestamp": "2026-12-24T05:55:46.619663+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 29.5,
+    "humidity": 58.4,
+    "timestamp": "2026-12-24T05:55:48.219317+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 25.2,
+    "humidity": 58.6,
+    "timestamp": "2026-12-24T05:55:50.535625+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 27.9,
+    "humidity": 56.9,
+    "timestamp": "2026-12-24T05:55:53.652525+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 26.2,
+    "humidity": 63.7,
+    "timestamp": "2026-12-24T05:55:54.702256+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 27.7,
+    "humidity": 51.9,
+    "timestamp": "2026-12-24T05:55:54.907416+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 26.8,
+    "humidity": 52.4,
+    "timestamp": "2026-12-24T05:55:56.052642+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 28.3,
+    "humidity": 64.0,
+    "timestamp": "2026-12-24T05:57:01.267458+00:00"
+  },
+  {
+    "deviceId": "esp32-room-01",
+    "roomName": "Master Bedroom",
+    "temperature": 30.4,
+    "humidity": 49.3,
+    "timestamp": "2026-12-24T05:57:02.308013+00:00"
+  }
+]

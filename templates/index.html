@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireless Fan Control with ESP32</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="shell">
+    <!-- 1. Top Navigation Bar -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="nav-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1>Wireless Fan Control with ESP32</h1>
+          <span class="nav-sub">ESP32 IoT Control &amp; DHT22 Telemetry &bull; Port 8080</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div id="navStatusBadge" class="status-pill disconnected">
+          <span class="pulse-dot"></span>
+          <span id="navStatusText">Disconnected</span>
+        </div>
+
+        <button id="unitToggleBtn" class="btn btn-ghost" type="button" title="Toggle Celsius / Fahrenheit">
+          <span id="unitLabel">°C</span> / °F
+        </button>
+
+        <button id="navConnectBtn" class="btn btn-primary" type="button">
+          Connect ESP32
+        </button>
+
+        <button id="authBtn" class="btn btn-outline" type="button">
+          Login
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <!-- Top Row: 2. ESP32 Module Connection + 3. ESP32 Internet Endpoints -->
+      <section class="top-row">
+        <!-- 2. ESP32 Module Connection Card -->
+        <div class="panel" id="connectionCard">
+          <div class="panel-header">
+            <div>
+              <h2>ESP32 Module Connection</h2>
+              <p class="panel-sub">Configure hardware identity, polling interval, and link state</p>
+            </div>
+            <span id="cardConnBadge" class="mini-badge offline">Offline</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="connMode">Connection Mode</label>
+              <select id="connMode">
+                <option value="internet">Internet (Cloud / Public HTTP)</option>
+                <option value="lan">Local Wi-Fi (LAN)</option>
+                <option value="direct">Direct ESP32 IP</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="deviceIdInput">Device ID</label>
+              <input id="deviceIdInput" type="text" value="esp32-room-01" />
+            </div>
+
+            <div class="field">
+              <label for="roomNameInput">Room Name</label>
+              <input id="roomNameInput" type="text" value="Master Bedroom" />
+            </div>
+
+            <div class="field">
+              <label for="intervalSelect">Interval</label>
+              <select id="intervalSelect">
+                <option value="5" selected>5s</option>
+                <option value="10">10s</option>
+                <option value="15">15s</option>
+                <option value="30">30s</option>
+              </select>
+            </div>
+
+            <div class="field field-wide">
+              <label for="apiKeyInput">Device API Key</label>
+              <div class="input-with-btn">
+                <input id="apiKeyInput" type="text" value="sr-esp32-key-2026" />
+                <button id="regenKeyBtn" class="btn btn-ghost btn-sm" type="button">Generate</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button id="connectBtn" class="btn btn-success" type="button">Connect</button>
+            <button id="disconnectBtn" class="btn btn-danger" type="button">Disconnect</button>
+            <button id="simPushBtn" class="btn btn-ghost" type="button" title="Send a sample DHT22 reading for testing">
+              ⚡ Simulate DHT22 Push
+            </button>
+          </div>
+          <div id="connFeedback" class="feedback-line"></div>
+        </div>
+
+        <!-- 3. ESP32 Internet Endpoints Box -->
+        <div class="panel endpoints-panel">
+          <div class="panel-header">
+            <div>
+              <h2>ESP32 Internet Endpoints</h2>
+              <p class="panel-sub">HTTP REST endpoints for firmware telemetry &amp; relay sync</p>
+            </div>
+            <button id="copyConfigBtn" class="btn btn-primary btn-sm" type="button">
+              Copy ESP32 Config
+            </button>
+          </div>
+
+          <div class="endpoint-box">
+            <div class="endpoint-item">
+              <div class="endpoint-label">
+                <span class="method post">POST</span>
+                <span>Telemetry POST URL</span>
+              </div>
+              <code id="telemetryUrlText">http://{{ lan_ip }}:{{ port }}/api/esp32/telemetry</code>
+            </div>
+
+            <div class="endpoint-item">
+              <div class="endpoint-label">
+                <span class="method get">GET</span>
+                <span>Command GET URL</span>
+              </div>
+              <code id="commandUrlText">http://{{ lan_ip }}:{{ port }}/api/esp32/command</code>
+            </div>
+
+            <div class="endpoint-preview">
+              <span class="preview-title">Firmware Config Snippet</span>
+              <pre id="configPreview"></pre>
+            </div>
+          </div>
+          <div id="copyFeedback" class="feedback-line"></div>
+        </div>
+      </section>
+
+      <!-- 5. Control Switches for 3 LED Lamps and a Fan Relay -->
+      <section class="panel controls-section">
+        <div class="panel-header">
+          <div>
+            <h2>Room Actuator Controls</h2>
+            <p class="panel-sub">Real-time switches synced to ESP32 GPIO relays &amp; LEDs</p>
+          </div>
+          <div class="fan-auto-bar">
+            <label class="auto-check">
+              <input type="checkbox" id="fanAutoToggle" />
+              <span>Auto Fan ≥</span>
+            </label>
+            <input type="number" id="fanThresholdInput" value="28.0" step="0.5" min="15" max="45" />
+            <span class="unit-small">°C</span>
+            <button id="saveAutoBtn" class="btn btn-ghost btn-sm" type="button">Apply</button>
+          </div>
+        </div>
+
+        <div class="switches-grid">
+          <!-- LED Lamp 1 -->
+          <div class="switch-card" id="cardLed1">
+            <div class="switch-top">
+              <div class="switch-icon led-icon" id="iconLed1">💡</div>
+              <label class="toggle">
+                <input type="checkbox" id="switchLed1" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <h3>LED Lamp 1</h3>
+            <p class="switch-meta">Main Ceiling &bull; GPIO 12</p>
+            <span id="stateLed1" class="switch-state off">OFF</span>
+          </div>
+
+          <!-- LED Lamp 2 -->
+          <div class="switch-card" id="cardLed2">
+            <div class="switch-top">
+              <div class="switch-icon led-icon" id="iconLed2">💡</div>
+              <label class="toggle">
+                <input type="checkbox" id="switchLed2" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <h3>LED Lamp 2</h3>
+            <p class="switch-meta">Desk Lamp &bull; GPIO 13</p>
+            <span id="stateLed2" class="switch-state off">OFF</span>
+          </div>
+
+          <!-- LED Lamp 3 -->
+          <div class="switch-card" id="cardLed3">
+            <div class="switch-top">
+              <div class="switch-icon led-icon" id="iconLed3">💡</div>
+              <label class="toggle">
+                <input type="checkbox" id="switchLed3" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <h3>LED Lamp 3</h3>
+            <p class="switch-meta">Ambient Strip &bull; GPIO 14</p>
+            <span id="stateLed3" class="switch-state off">OFF</span>
+          </div>
+
+          <!-- Fan Relay -->
+          <div class="switch-card" id="cardFan">
+            <div class="switch-top">
+              <div class="switch-icon fan-icon" id="iconFan">
+                <svg id="fanBladeSvg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 12c-2-2.67-6-2.67-6 0s4 2.67 6 0z"></path>
+                  <path d="M12 12c2.67-2 2.67-6 0-6s-2.67 4 0 6z"></path>
+                  <path d="M12 12c2 2.67 6 2.67 6 0s-4-2.67-6 0z"></path>
+                  <path d="M12 12c-2.67 2-2.67 6 0 6s2.67-4 0-6z"></path>
+                  <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+                </svg>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="switchFan" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <h3>Fan Relay</h3>
+            <p class="switch-meta">Cooling Relay &bull; GPIO 26</p>
+            <span id="stateFan" class="switch-state off">OFF</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Three Bottom Cards: Temperature (DHT22), Humidity (DHT22), Last Data Update -->
+      <section class="bottom-cards">
+        <!-- Temperature (DHT22) -->
+        <div class="panel metric-card temp-card">
+          <div class="metric-head">
+            <span class="metric-tag">DHT22 SENSOR</span>
+            <h3>Temperature</h3>
+          </div>
+          <div class="metric-main">
+            <span id="tempVal" class="big-num">--.-</span>
+            <span id="tempUnit" class="big-unit">°C</span>
+          </div>
+          <div class="stats-row">
+            <div class="stat-pill"><span>Min</span><strong id="tempMin">--</strong></div>
+            <div class="stat-pill"><span>Avg</span><strong id="tempAvg">--</strong></div>
+            <div class="stat-pill"><span>Max</span><strong id="tempMax">--</strong></div>
+          </div>
+        </div>
+
+        <!-- Humidity (DHT22) -->
+        <div class="panel metric-card hum-card">
+          <div class="metric-head">
+            <span class="metric-tag">DHT22 SENSOR</span>
+            <h3>Humidity</h3>
+          </div>
+          <div class="metric-main">
+            <span id="humVal" class="big-num">--.-</span>
+            <span class="big-unit">%</span>
+          </div>
+          <div class="stats-row">
+            <div class="stat-pill"><span>Min</span><strong id="humMin">--</strong></div>
+            <div class="stat-pill"><span>Avg</span><strong id="humAvg">--</strong></div>
+            <div class="stat-pill"><span>Max</span><strong id="humMax">--</strong></div>
+          </div>
+        </div>
+
+        <!-- Last Data Update Timer -->
+        <div class="panel metric-card update-card">
+          <div class="metric-head">
+            <span class="metric-tag">TELEMETRY SYNC</span>
+            <h3>Last Data Update</h3>
+          </div>
+          <div class="metric-main">
+            <span id="updateTimerVal" class="big-num timer-num">--</span>
+          </div>
+          <div class="update-details">
+            <div class="detail-line"><span>Timestamp:</span><strong id="lastTimestampText">Waiting...</strong></div>
+            <div class="detail-line"><span>Active Room:</span><strong id="activeRoomText">Master Bedroom</strong></div>
+            <div class="detail-line">
+              <span>Logs:</span>
+              <a href="/api/history/export" class="csv-link">Download CSV</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Operator Login</h3>
+      <p class="panel-sub">Sign in to manage ESP32 devices and room switches</p>
+      <div class="field">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" type="text" value="admin" />
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" value="smartroom2026" />
+      </div>
+      <div class="modal-actions">
+        <button id="loginCancelBtn" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="loginSubmitBtn" class="btn btn-primary" type="button">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
