@@ -48,29 +48,34 @@ function bindEvents() {
     });
   });
 
-  // Login / Logout
+  // Sign in / Logout
   document.getElementById('authBtn').addEventListener('click', async () => {
     if (authState.loggedIn) {
       await fetch('/api/auth/logout', { method: 'POST' });
       await refreshStatus();
     } else {
-      document.getElementById('loginModal').classList.remove('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('dashboardShell').classList.add('hidden');
     }
   });
-  document.getElementById('loginCancelBtn').addEventListener('click', () => {
-    document.getElementById('loginModal').classList.add('hidden');
-  });
-  document.getElementById('loginSubmitBtn').addEventListener('click', async () => {
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
     const username = document.getElementById('loginUser').value.trim();
     const password = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+    errEl.textContent = '';
+
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
     });
     if (res.ok) {
-      document.getElementById('loginModal').classList.add('hidden');
       await refreshStatus();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      errEl.textContent = data.error || 'Sign in failed';
     }
   });
 }
@@ -99,6 +104,16 @@ function renderAll(data) {
   const latest = data.latest;
   const stats = data.stats || {};
   authState = data.auth || { loggedIn: false, username: null };
+
+  const loginScreen = document.getElementById('loginScreen');
+  const dashboardShell = document.getElementById('dashboardShell');
+  if (authState.loggedIn) {
+    loginScreen.classList.add('hidden');
+    dashboardShell.classList.remove('hidden');
+  } else {
+    loginScreen.classList.remove('hidden');
+    dashboardShell.classList.add('hidden');
+  }
 
   // Navbar status & auth
   const navBadge = document.getElementById('navStatusBadge');

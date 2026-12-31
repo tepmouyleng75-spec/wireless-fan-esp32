@@ -7,7 +7,36 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <div class="shell">
+  <!-- Centered Sign In Screen -->
+  <div id="loginScreen" class="login-screen {% if logged_in %}hidden{% endif %}">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="nav-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </div>
+        <h2>Wireless Fan Control with ESP32</h2>
+        <p class="panel-sub">Sign in to access your ESP32 dashboard</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" type="text" placeholder="Username" value="admin" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" placeholder="Password" value="smartroom2026" required />
+        </div>
+        <div id="loginError" class="login-error"></div>
+        <button id="loginSubmitBtn" class="btn btn-signin" type="submit">Sign in</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="dashboardShell" class="shell {% if not logged_in %}hidden{% endif %}">
     <!-- 1. Top Navigation Bar -->
     <header class="navbar">
       <div class="nav-brand">
@@ -284,26 +313,6 @@
         </div>
       </section>
     </main>
-  </div>
-
-  <!-- Login Modal -->
-  <div id="loginModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3>Operator Login</h3>
-      <p class="panel-sub">Sign in to manage ESP32 devices and room switches</p>
-      <div class="field">
-        <label for="loginUser">Username</label>
-        <input id="loginUser" type="text" value="admin" />
-      </div>
-      <div class="field">
-        <label for="loginPass">Password</label>
-        <input id="loginPass" type="password" value="smartroom2026" />
-      </div>
-      <div class="modal-actions">
-        <button id="loginCancelBtn" class="btn btn-ghost" type="button">Cancel</button>
-        <button id="loginSubmitBtn" class="btn btn-primary" type="button">Login</button>
-      </div>
-    </div>
   </div>
 
   <script src="{{ url_for('static', filename='app.js') }}"></script>

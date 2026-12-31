@@ -169,7 +169,13 @@ def is_device_online(conn):
 
 @app.route("/")
 def index():
-    return render_template("index.html", lan_ip=get_local_ip(), port=PORT)
+    state = load_state()
+    return render_template(
+        "index.html",
+        lan_ip=get_local_ip(),
+        port=PORT,
+        logged_in=bool(state["auth"].get("loggedIn")),
+    )
 
 
 @app.route("/api/status", methods=["GET"])
